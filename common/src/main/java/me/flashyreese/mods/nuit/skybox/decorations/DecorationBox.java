@@ -15,8 +15,7 @@ import me.flashyreese.mods.nuit.util.OverrideUtils;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -28,21 +27,21 @@ public class DecorationBox extends AbstractSkybox {
     public static Codec<DecorationBox> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Properties.CODEC.optionalFieldOf("properties", Properties.decorations()).forGetter(DecorationBox::getProperties),
             Conditions.CODEC.optionalFieldOf("conditions", Conditions.of()).forGetter(DecorationBox::getConditions),
-            ResourceLocation.CODEC.optionalFieldOf("sun", SkyRendererAccessor.getSun()).forGetter(DecorationBox::getSunTexture),
-            ResourceLocation.CODEC.optionalFieldOf("moon", SkyRendererAccessor.getMoonPhases()).forGetter(DecorationBox::getMoonTexture),
+            Identifier.CODEC.optionalFieldOf("sun", SkyRendererAccessor.getSun()).forGetter(DecorationBox::getSunTexture),
+            Identifier.CODEC.optionalFieldOf("moon", SkyRendererAccessor.getMoonPhases()).forGetter(DecorationBox::getMoonTexture),
             Codec.BOOL.optionalFieldOf("showSun", false).forGetter(DecorationBox::isSunEnabled),
             Codec.BOOL.optionalFieldOf("showMoon", false).forGetter(DecorationBox::isMoonEnabled),
             Codec.BOOL.optionalFieldOf("showStars", false).forGetter(DecorationBox::isStarsEnabled),
             Blend.CODEC.optionalFieldOf("blend", Blend.decorations()).forGetter(DecorationBox::getBlend)
     ).apply(instance, DecorationBox::new));
-    private final ResourceLocation sunTexture;
-    private final ResourceLocation moonTexture;
+    private final Identifier sunTexture;
+    private final Identifier moonTexture;
     private final boolean sunEnabled;
     private final boolean moonEnabled;
     private final boolean starsEnabled;
     private final Blend blend;
 
-    public DecorationBox(Properties properties, Conditions conditions, ResourceLocation sun, ResourceLocation moon, boolean sunEnabled, boolean moonEnabled, boolean starsEnabled, Blend blend) {
+    public DecorationBox(Properties properties, Conditions conditions, Identifier sun, Identifier moon, boolean sunEnabled, boolean moonEnabled, boolean starsEnabled, Blend blend) {
         this.properties = properties;
         this.conditions = conditions;
         this.sunTexture = sun;
@@ -57,7 +56,7 @@ public class DecorationBox extends AbstractSkybox {
     public void render(SkyRendererAccessor skyRendererAccessor, Matrix4fStack matrix4fStack, float tickDelta, Camera camera, GpuBufferSlice fogParameters, MultiBufferSource.BufferSource bufferSource) {
         PoseStack poseStack = new PoseStack();
         RenderSystem.setShaderFog(fogParameters);
-        ClientLevel level = Objects.requireNonNull((ClientLevel) camera.getEntity().level());
+        ClientLevel level = Objects.requireNonNull((ClientLevel) camera.entity().level());
 
         OverrideUtils.enableBlendingOverride(this.blend.getBlendFunction());
 
@@ -94,7 +93,7 @@ public class DecorationBox extends AbstractSkybox {
     }
 
     private void renderSun(MultiBufferSource multiBufferSource, PoseStack poseStack) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.celestial(this.sunTexture));
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.celestial(this.sunTexture));
         int i = ARGB.white(this.alpha);
         Matrix4f matrix4f = poseStack.last().pose();
         vertexConsumer.addVertex(matrix4f, -30.0F, 100.0F, -30.0F).setUv(0.0F, 0.0F).setColor(i);
@@ -119,11 +118,11 @@ public class DecorationBox extends AbstractSkybox {
         vertexConsumer.addVertex(matrix4f, -20.0F, -100.0F, -20.0F).setUv(endX, startY).setColor(p);
     }
 
-    public ResourceLocation getSunTexture() {
+    public Identifier getSunTexture() {
         return this.sunTexture;
     }
 
-    public ResourceLocation getMoonTexture() {
+    public Identifier getMoonTexture() {
         return this.moonTexture;
     }
 

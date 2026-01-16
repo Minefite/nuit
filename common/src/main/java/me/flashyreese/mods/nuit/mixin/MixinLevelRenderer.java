@@ -3,7 +3,6 @@ package me.flashyreese.mods.nuit.mixin;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import me.flashyreese.mods.nuit.SkyboxManager;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
